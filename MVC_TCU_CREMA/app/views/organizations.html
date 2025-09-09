@@ -1,0 +1,51 @@
+<section class="section container">
+    <div class="section__head">
+        <h2>Organizaciones Aliadas</h2>
+        <p class="muted">Datos renderizados desde la base de datos.</p>
+    </div>
+
+    <div id="orgGrid" class="logo-grid" aria-live="polite"></div>
+    <p id="orgEmpty" class="muted" style="display:none;margin-top:16px">No hay organizaciones registradas.</p>
+</section>
+
+<script>
+    (async () => {
+        const grid = document.getElementById('orgGrid');
+        const empty = document.getElementById('orgEmpty');
+
+        function card(o) {
+            const a = document.createElement('a');
+            a.className = 'logo-card glass';
+            const href = (o.website && /^https?:\/\//i.test(o.website)) ? o.website : '#';
+            a.href = href;
+            a.target = href === '#' ? '_self' : '_blank';
+            a.rel = 'noopener noreferrer';
+            a.title = o.name || 'Organización';
+            a.innerHTML = `
+      <div class="logo-card__left">
+        <img src="${o.logo_url || 'https://dummyimage.com/180x80/0a1b2e/ffffff&text=Logo'}"
+             alt="${o.name || 'Logo de la organización'}"
+             loading="lazy"
+             onerror="this.onerror=null;this.src='https://dummyimage.com/180x80/0a1b2e/ffffff&text=Logo';">
+      </div>
+      <div class="logo-card__right">
+        <h3 class="logo-card__title">${o.name || 'Sin nombre'}</h3>
+        ${o.description ? `<p class="logo-card__desc muted">${o.description}</p>` : ''}
+      </div>`;
+            return a;
+        }
+
+        try {
+            const res = await fetch('/organizations/list.json', { headers: { 'Accept': 'application/json' } });
+            const data = await res.json();
+            grid.innerHTML = '';
+            if (!Array.isArray(data) || data.length === 0) {
+                empty.style.display = 'block'; return;
+            }
+            empty.style.display = 'none';
+            data.forEach(o => grid.appendChild(card(o)));
+        } catch (e) {
+            empty.textContent = 'Error cargando organizaciones.'; empty.style.display = 'block';
+        }
+    })();
+</script>

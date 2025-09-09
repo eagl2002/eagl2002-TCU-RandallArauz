@@ -1,0 +1,50 @@
+<section class="section container">
+  <div class="card glass profile">
+    <img
+      src="https://saveourseas.com/wp-content/uploads/2021/07/randal-arauz-1x1-1-767x767.jpg"
+      alt="Randall Arauz"
+      class="profile__photo"
+      data-profile-photo
+    >
+    <div>
+      <h2 data-profile-name>Randall Arauz</h2>
+
+      <p data-profile-bio>
+        Biólogo marino costarricense reconocido por su <strong>intensidad y persistencia</strong>
+        en la defensa de los océanos. Ganador del
+        <a href="https://www.goldmanprize.org/recipient/randall-arauz" target="_blank" rel="noopener">Premio Goldman
+          2010</a>,
+        expuso y combatió la práctica del <em>finning</em> (aleteo de tiburones), logrando
+        prohibiciones históricas en Costa Rica y sentando precedentes globales.
+      </p>
+
+      <p>
+        Fundador de <strong>PRETOMA</strong> y líder en <strong>CREMA</strong>, ha sido referente regional
+        en la protección de tiburones y tortugas marinas, combinando <strong>rigor científico,
+          activismo político y campañas mediáticas</strong>. Su estilo directo e
+        <em>intenso</em> lo ha hecho un defensor incómodo para intereses pesqueros,
+        pero indispensable para la conservación marina.
+      </p>
+
+      <a href="#" target="_blank" class="btn btn--outline" data-profile-cv>Descargar CV</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Opcional: si existe /profile/get.json, actualiza dinámicamente los datos
+  (async () => {
+    try {
+      const r = await fetch('/profile/get.json', { headers: { 'Accept': 'application/json' } });
+      if (!r.ok) return;
+      const p = await r.json();
+      if (!p) return;
+
+      const $ = s => document.querySelector(s);
+      if (p.photo_url) $('[data-profile-photo]').src = p.photo_url;
+      if (p.name)      $('[data-profile-name]').textContent = p.name;
+      if (p.bio)       $('[data-profile-bio]').innerHTML   = p.bio;   // permite HTML (strong/em)
+      if (p.cv_url)    $('[data-profile-cv]').href         = p.cv_url;
+    } catch (_) {}
+  })();
+</script>

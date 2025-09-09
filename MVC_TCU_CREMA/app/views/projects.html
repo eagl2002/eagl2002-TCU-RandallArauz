@@ -1,0 +1,79 @@
+<section class="section container">
+    <div class="section__head">
+        <h2>Proyectos Destacados</h2>
+        <p class="muted">Se cargan automáticamente desde la base de datos.</p>
+    </div>
+
+    <div class="cards" id="projectGrid"></div>
+    <p id="projEmpty" class="muted" style="display:none;margin-top:16px">No hay proyectos registrados.</p>
+</section>
+
+<script>
+    (async () => {
+        const grid = document.getElementById('projectGrid');
+        const empty = document.getElementById('projEmpty');
+
+        function projectCard(p, orgName) {
+            const article = document.createElement('article');
+            article.className = 'card project';
+
+            const thumb = document.createElement('div');
+            thumb.className = 'project__thumb';
+            thumb.style.backgroundImage =
+                `url('${p.cover_url || "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&auto=format&fit=crop"}')`;
+
+            const body = document.createElement('div');
+            body.className = 'project__body';
+
+            const h3 = document.createElement('h3');
+            h3.textContent = p.title || 'Proyecto sin título';
+
+            const sum = document.createElement('p');
+            sum.className = 'muted';
+            sum.textContent = p.summary || '';
+
+            const meta = document.createElement('div');
+            meta.className = 'project__meta';
+            const span1 = document.createElement('span');
+            span1.textContent = (p.date || '').toString().slice(0, 10);
+            const span2 = document.createElement('span');
+            span2.textContent = orgName ? `Con ${orgName}` : (p.organization_id ? `Org #${p.organization_id}` : '—');
+            meta.append(span1, span2);
+
+            const link = document.createElement('a');
+            link.className = 'btn btn--ghost';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.href = p.pdf_url || '#';
+            link.textContent = p.pdf_url ? 'Ver PDF' : 'Sin PDF';
+
+            body.append(h3, sum, meta, link);
+            article.append(thumb, body);
+            return article;
+        }
+
+        async function getJSON(u) {
+            const r = await fetch(u, { headers: { 'Accept': 'application/json' } });
+            const t = await r.text(); try { return JSON.parse(t); } catch { return null; }
+        }
+
+        try {
+            const [projects, orgs] = await Promise.all([
+                getJSON('/projects/list.json'),
+                getJSON('/organizations/list.json')
+            ]);
+
+            const orgMap = new Map();
+            (Array.isArray(orgs) ? orgs : []).forEach(o => orgMap.set(String(o.id), o.name));
+
+            grid.innerHTML = '';
+            if (!Array.isArray(projects) || projects.length === 0) {
+                empty.style.display = 'block'; return;
+            }
+            empty.style.display = 'none';
+            projects.forEach(p => grid.appendChild(projectCard(p, orgMap.get(String(p.organization_id)) || null)));
+        } catch (e) {
+            empty.textContent = 'Error cargando proyectos.'; empty.style.display = 'block';
+        }
+    })();
+</script>
